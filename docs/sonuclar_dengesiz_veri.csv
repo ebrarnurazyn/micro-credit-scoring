@@ -1,0 +1,5 @@
+Model,AUC,Recall,Precision
+LightGBM (varsayılan),0.7599,0.0161,0.6299
+LightGBM + sınıf ağırlığı,0.7623,0.6731,0.1697
+LightGBM + SMOTE,0.7569,0.0143,0.6121
+CatBoost + sınıf ağırlığı,0.7564,0.6099,0.1827
