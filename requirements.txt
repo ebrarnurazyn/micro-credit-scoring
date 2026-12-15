@@ -11,3 +11,5 @@ jupyter
 ipykernel
 fastapi
 uvicorn
+django
+requests

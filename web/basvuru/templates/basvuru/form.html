@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Mikro-Kredi Skorlama</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #1f2937; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    .alt { color: #6b7280; margin-top: 0; }
+    .duzen { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    form p { margin: 0 0 12px; }
+    label { display: block; font-size: 14px; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+    button { margin-top: 8px; padding: 10px 20px; background: #2563eb; color: white; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    .kart { border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px; }
+    .riskli { border-left: 6px solid #dc2626; }
+    .guvenli { border-left: 6px solid #16a34a; }
+    .yuzde { font-size: 40px; font-weight: 700; margin: 0; }
+    .karar { font-size: 18px; margin: 4px 0 16px; }
+    .neden { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #f3f4f6; }
+    .artiriyor { color: #dc2626; }
+    .azaltiyor { color: #16a34a; }
+    .hata { color: #dc2626; }
+    .errorlist { color: #dc2626; font-size: 13px; padding-left: 16px; }
+  </style>
+</head>
+<body>
+  <h1>Mikro-Kredi Skorlama Sistemi</h1>
+  <p class="alt">Alternatif verilerle açıklanabilir kredi risk tahmini</p>
+
+  <div class="duzen">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Riski hesapla</button>
+    </form>
+
+    <div>
+      {% if hata %}
+        <p class="hata">{{ hata }}</p>
+      {% endif %}
+
+      {% if sonuc %}
+        <div class="kart {% if sonuc.karar == 'Riskli' %}riskli{% else %}guvenli{% endif %}">
+          <p class="yuzde">%{{ sonuc.risk_yuzde }}</p>
+          <p class="karar">Temerrüt riski · <strong>{{ sonuc.karar }}</strong></p>
+          <p><strong>Kararı en çok etkileyen 5 etken</strong></p>
+          {% for neden in sonuc.nedenler %}
+            <div class="neden">
+              <span>{{ neden.ad }}</span>
+              <span class="{% if neden.etki > 0 %}artiriyor{% else %}azaltiyor{% endif %}">{{ neden.yon }}</span>
+            </div>
+          {% endfor %}
+          {% if sonuc.bilinmeyen_alanlar %}
+            <p class="hata">Modelin tanımadığı alanlar: {{ sonuc.bilinmeyen_alanlar|join:", " }}</p>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="alt">Formu doldurup "Riski hesapla" düğmesine basın.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
