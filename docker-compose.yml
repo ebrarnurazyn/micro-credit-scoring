@@ -1,0 +1,14 @@
+services:
+  model_service:
+    build: ./model_service
+    ports:
+      - "8000:8000"
+
+  web:
+    build: ./web
+    ports:
+      - "8001:8001"
+    environment:
+      - MODEL_SERVIS_URL=http://model_service:8000
+    depends_on:
+      - model_service
